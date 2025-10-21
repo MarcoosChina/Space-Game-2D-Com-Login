@@ -1,0 +1,6 @@
+# Arquivo de senhas e variáveis de ambiente
+.env
+
+# Arquivos compilados do Python
+__pycache__/
+*.pyc
