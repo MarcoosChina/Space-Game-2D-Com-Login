@@ -13,33 +13,29 @@ import mysql.connector
 import random
 from random import randint
 from dotenv import load_dotenv
+from sprites import Enemy
+import settings
 #from pygame import key
+
+pygame.display.set_caption("SA Project")
+janela = pygame.display.set_mode((settings.JANELA_X, settings.JANELA_Y))
+
+fundomenu = pygame.transform.scale(pygame.image.load(settings.FUNDO_MENU_IMG), (settings.JANELA_X, settings.JANELA_Y))
+fundo = pygame.transform.scale(pygame.image.load(settings.FUNDO_BG_IMG), (settings.JANELA_X, settings.JANELA_Y))
+gameover_img = pygame.transform.scale(pygame.image.load(settings.GAMEOVER_IMG), (settings.JANELA_X, settings.JANELA_Y)) # mudei para gameover_img para não conflitar com a variável de som
+
+music = pygame.mixer.Sound(settings.MUSIC_SND)
+gameover_sound = pygame.mixer.Sound(settings.GAMEOVER_SND) # mudei para gameover_sound
+pygame.mixer.Sound.set_volume(music, 0.2)
+pygame.mixer.Sound.set_volume(gameover_sound, 0.3) # use a nova variável aqui
+
+font = pygame.font.Font(settings.FONT_PATH, 40)
 
 
 pygame.mixer.pre_init(44100, -16, 2, 512)
 pygame.init()
 pygame.display.set_caption("SA Project")
 
-janela_x = 900
-janela_y = 640
-MONITOR = [pygame.display.Info().current_w, pygame.display.Info().current_h]
-janela = pygame.display.set_mode((janela_x, janela_y))
-BLACK = (0, 0, 0)
-WHITE = (255, 255, 255)
-BLUE = (0, 50, 200)
-green = (0, 255, 0)
-red = (255, 0, 0)
-
-fundomenu = pygame.transform.scale(pygame.image.load(os.path.join('Assets', 'Imagens', 'FundoMenu.png')),(900, 640))
-fundo = pygame.transform.scale(pygame.image.load(os.path.join('Assets', 'Imagens', 'bg.png')),(900, 640))
-gameover = pygame.transform.scale(pygame.image.load(os.path.join('Assets', 'Imagens', 'Gameover.jpg')),(900, 640))
-
-music = pygame.mixer.Sound(os.path.join('Assets', 'Sons', 'Music.mp3'))
-gameover = pygame.mixer.Sound(os.path.join('Assets', 'Sons', 'GameOver.ogg'))
-pygame.mixer.Sound.set_volume(music, 0.2)
-pygame.mixer.Sound.set_volume(gameover, 0.3)
-
-font = pygame.font.Font('EightBit.ttf', 40)
 clock = pygame.time.Clock()
 click = False
 
@@ -250,7 +246,7 @@ def main():
         clock.tick(120)
         janela.blit(fundomenu, (0,0))
 
-        draw_texto('S.A Project', font, (WHITE), janela, 350, 20)
+        draw_texto('S.A Project', font, (settings.WHITE), janela, 350, 20)
 
         mx, my = pygame.mouse.get_pos()
 
@@ -271,11 +267,11 @@ def main():
             if click:
                 score()
 
-        pygame.draw.rect(janela, (BLACK), button_1)
-        pygame.draw.rect(janela, (BLACK), button_2)
-        draw_texto('Play', font, (WHITE), janela, 400, 200)
-        draw_texto('Score', font, (WHITE), janela, 400, 250)
-        draw_texto('Exit', font, (WHITE), janela, 400, 300)
+        pygame.draw.rect(janela, (settings.BLACK), button_1)
+        pygame.draw.rect(janela, (settings.BLACK), button_2)
+        draw_texto('Play', font, (settings.WHITE), janela, 400, 200)
+        draw_texto('Score', font, (settings.WHITE), janela, 400, 250)
+        draw_texto('Exit', font, (settings.WHITE), janela, 400, 300)
 
         click = False
         for event in pygame.event.get():
@@ -341,7 +337,7 @@ def game():
                 self.last_shot = time_now
 
             # desenhando a barrinha de vida
-            pygame.draw.rect(janela, red, (self.rect.x, (self.rect.bottom + 10), 55, 7))
+            pygame.draw.rect(janela, settings.red, (self.rect.x, (self.rect.bottom + 10), 55, 7))
             if self.life_remaining > 0:
                 pygame.draw.rect(janela, green, (
                     self.rect.x, (self.rect.bottom + 10), int(55 * (self.life_remaining / self.life_start)), 7))
@@ -373,35 +369,8 @@ def game():
             # Colisão da bala com os inimigos
             if pygame.sprite.spritecollide(self, enemies, True):
                 self.kill()
-
-    # classe dos inimigos
-    class Enemy(pygame.sprite.Sprite):
-        def __init__(self):
-            super(Enemy, self).__init__()
-            self.surf = pygame.transform.scale(
-                pygame.image.load(os.path.join('Assets', 'Imagens', "Enemy" + str(random.randint(1, 3)) + ".png")), (75, 75))
-            # A posicao inicial e gerada aleatoriamente, assim como a velocidade
-            self.rect = self.surf.get_rect(
-                center=(
-                    random.randint(0, 840),
-                    random.randint(-500, -200),
-                )
-            )
-            self.speed = random.randint(5, 20)
-
-        def update(self):
-            self.rect.y += self.speed
-            if self.rect.y >= 640:
-                nave.life_remaining -= 1
-                self.kill()
-                if nave.life_remaining < 1:
-                    tempo_f = tempo_s
-                    nave.kill()
-                    pygame.mixer.stop()
-                    main()
-
     #def mostrar_pontos(x, y):
-        #pontuacao = font.render('Pontos: ' +str(t), False, 'WHITE')
+        #pontuacao = font.render('Pontos: ' +str(t), False, 'settings.WHITE')
         #janela.blit(pontuacao, (0, 0))
 #====================================================
 
@@ -416,7 +385,7 @@ def game():
     all_sprites = pygame.sprite.Group()
 
     # criando o player
-    nave = Nave(int(janela_x - 450), janela_y - 50, 3)
+    nave = Nave(int(settings.janela_x - 450), settings.janela_y - 50, 3)
     nave_group.add(nave)
 
     janela_aberta = True
@@ -448,6 +417,17 @@ def game():
         bullet_group.update()
         # aliens_group.update()
         enemies.update()
+
+        # Verifica inimigos que saíram da tela
+        for enemy in enemies:
+            if enemy.rect.top > settings.janela_y:
+                nave.life_remaining -= 1
+                enemy.kill()
+                if nave.life_remaining < 1:
+                    tempo_f = tempo_s
+                    nave.kill()
+                    pygame.mixer.stop()
+                    main()
 
         for entity in all_sprites:
             janela.blit(entity.surf, entity.rect)
@@ -504,9 +484,9 @@ def score():
         clock.tick(120)
         janela.blit(fundomenu, (0, 0))
 
-        draw_texto('Maior Pontuacao', font, (WHITE), janela, 350, 100)
+        draw_texto('Maior Pontuacao', font, (settings.WHITE), janela, 350, 100)
 
-        pontuacao = font.render('Pontos: ' +str(pont), False, 'WHITE')
+        pontuacao = font.render('Pontos: ' +str(pont), False, 'settings.WHITE')
         janela.blit(pontuacao, (300, 150))
 
         for event in pygame.event.get():
