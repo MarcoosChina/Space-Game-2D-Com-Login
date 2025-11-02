@@ -2,5 +2,42 @@
 .env
 
 # Arquivos compilados do Python
-__pycache__/
+__pycache__
 *.pyc
+
+# Ambientes virtuais
+venv
+venv311/
+
+# Arquivos específicos do sistema operacional
+# macOS (ícones e metadados)
+.DS_Store  
+# Windows (thumbnails de imagens)        
+Thumbs.db  
+# Arquivos temporários genéricos        
+*.tmp              
+
+# Logs e arquivos de debug
+# Logs de execução ou erros
+*.log    
+# Logs específicos do projeto          
+debug.log          
+
+# Arquivos de IDE/Editor
+# Configurações do VS Code
+.vscode/  
+# Configurações do PyCharm/IntelliJ         
+.idea/     
+# Arquivos de swap do Vim        
+*.swp              
+*.swo
+
+# Outros
+# Cache do pytest (se usar testes)
+.pytest_cache/ 
+# Relatórios de cobertura de código    
+.coverage          
+# Builds distribuíveis (se gerar)
+dist/   
+# Builds temporários           
+build/            
