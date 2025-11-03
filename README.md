@@ -22,41 +22,54 @@ Este é um jogo simples onde o jogador controla uma nave, atira em inimigos e ac
 
 ## Instalação e Configuração
 
-1. **Clone o repositório:**
-```
+### **Clone o repositório:**
+
+```bash
 git clone https://github.com/username/space-game-2d
 ```
 
-2. **Instale o Python 3.11** (se não tiver):
-- Baixe do site oficial: https://www.python.org/downloads/
+---
 
-3. **Crie e ative o ambiente virtual:**
-```
+### **Instale o Python 3.11** (se não tiver)
+
+- Baixe do site oficial: <https://www.python.org/downloads/>
+
+---
+
+### **Crie e ative o ambiente virtual:**
+
+```bash
 python -m venv venv
 venv\Scripts\activate
 ```
 
-4. **Instale as dependências:**
-```
+### **Instale as dependências:**
+
+```bash
 pip install pygame
 pip install tk
 pip install mysql-connector-python
 pip install python-dotenv
 ```
 
-5. **Configure o banco de dados:**
+### **Configure o banco de dados:**
+
 - Instale e inicie o MySQL Server.
 - Execute o script `sa.sql` para criar o banco e tabelas:
-  ```
+
+  ```bash
   mysql -u root -p < [sa.sql](http://_vscodecontentref_/3)
   ```
+
 - Crie um arquivo `.env` na raiz do projeto com:
-  ```
+
+  ```env
   DATABASE_PASSWORD=sua_senha_mysql
   ```
 
-6. **Execute o jogo:**
-```
+### **Execute o jogo:**
+
+```bash
 python main.py
 ```
 
