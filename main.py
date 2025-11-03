@@ -12,10 +12,13 @@ from tkinter import messagebox
 import random
 from random import randint
 from dotenv import load_dotenv
-from sprites import Enemy
+from sprites import Enemy, Nave, Bullets  # Atualizado para incluir Nave e Bullets
 import settings
 from database import conectar_bd, obter_jogadores, inserir_jogador, deletar_jogador, atualizar_pontuacao, inicializar_pontuacoes_nulas
-from menu import menu
+import menu
+
+global mp
+mp = 0
 
 # ... (imports permanecem no topo)
 
@@ -43,6 +46,8 @@ click = False
 global tempo_f
 tempo_f = 0
 
+pega_id = None
+pont = 0
 
 #===================
 def draw_texto(text, font, color, surface, x, y):
@@ -58,11 +63,20 @@ def main():
     pygame.mixer.Sound.set_volume(menu, 0.05)
     run = True
     while run:
+        click = False
         pygame.mixer.Sound.play(menu, -1)
         pygame.display.update()
         clock.tick(120)
+        
+        # Mova os eventos para cá
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                run = False
+            if event.type == MOUSEBUTTONDOWN:
+                if event.button == 1:
+                    click = True
+        
         janela.blit(fundomenu, (0,0))
-
         draw_texto('S.A Project', font, (settings.WHITE), janela, 350, 20)
 
         mx, my = pygame.mouse.get_pos()
@@ -90,13 +104,7 @@ def main():
         draw_texto('Score', font, (settings.WHITE), janela, 400, 250)
         draw_texto('Exit', font, (settings.WHITE), janela, 400, 300)
 
-        click = False
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                run = False
-            if event.type == MOUSEBUTTONDOWN:
-                if event.button == 1:
-                    click = True
+        # Remova o for event daqui
     pygame.quit()
 #===================
 def game():
@@ -112,84 +120,9 @@ def game():
     def draw_fundo():
         janela.blit(fundo, (0, 0))
 
-    # classe da nave
-    class Nave(pygame.sprite.Sprite):
-        def __init__(self, x, y, life):
-            pygame.sprite.Sprite.__init__(self)
-            self.image = pygame.transform.scale(pygame.image.load(os.path.join('Assets', 'Imagens', 'Ship.png')), (55, 55))
-            self.rect = self.image.get_rect()
-            self.rect.center = [x, y]
-            self.life_start = life
-            self.life_remaining = life
-            self.last_shot = pygame.time.get_ticks()
+    # Classes Nave e Bullets removidas - agora importadas de sprites.py
 
-        def update(self):
-            vel = 30
-            # definindo o cooldown dos tiros (CD)
-            CD = 700  # millisegundos
-
-            # Movimentação da nave e suas limitações de espaço.
-            key = pygame.key.get_pressed()
-            if key[pygame.K_LEFT] and self.rect.x > 10:
-                self.rect.x -= vel
-            if key[pygame.K_RIGHT] and self.rect.x <= 840:
-                self.rect.x += vel
-            if key[pygame.K_UP] and self.rect.y >= 400:
-                self.rect.y -= vel
-            if key[pygame.K_DOWN] and self.rect.y <= 540:
-                self.rect.y += vel
-            # pausar e despausar a música
-            if key[pygame.K_m]:
-                pygame.mixer.pause()
-            if key[pygame.K_n]:
-                pygame.mixer.unpause()
-
-            # Funcionará para limitar o "Fire rate" dos tiros
-            time_now = pygame.time.get_ticks()
-
-            # tiro
-            if key[pygame.K_SPACE] and time_now - self.last_shot > CD:
-                bullet = Bullets(self.rect.centerx, self.rect.top)
-                bullet_group.add(bullet)
-                self.last_shot = time_now
-
-            # desenhando a barrinha de vida
-            pygame.draw.rect(janela, settings.red, (self.rect.x, (self.rect.bottom + 10), 55, 7))
-            if self.life_remaining > 0:
-                pygame.draw.rect(janela, green, (
-                    self.rect.x, (self.rect.bottom + 10), int(55 * (self.life_remaining / self.life_start)), 7))
-
-            # sistema de colisão para perder vida
-            if pygame.sprite.spritecollide(nave, enemies, True):
-                self.life_remaining -= 1
-                if self.life_remaining < 1:
-                    nave.kill()
-                    pygame.mixer.stop()
-                    main()
-
-    # classe do tiro da nave
-    class Bullets(pygame.sprite.Sprite):
-        def __init__(self, x, y):
-            pygame.sprite.Sprite.__init__(self)
-            self.image = pygame.transform.scale(
-                pygame.image.load(os.path.join('Assets', 'Imagens', 'bullet2.png')),
-                (10, 30))
-            self.rect = self.image.get_rect()
-            self.rect.center = [x, y]
-
-        def update(self):
-            # velocidade que o tiro é disparado
-            self.rect.y -= 30
-            # limita os disparos na tela
-            if self.rect.bottom < 80:
-                self.kill()
-            # Colisão da bala com os inimigos
-            if pygame.sprite.spritecollide(self, enemies, True):
-                self.kill()
-    #def mostrar_pontos(x, y):
-        #pontuacao = font.render('Pontos: ' +str(t), False, 'settings.WHITE')
-        #janela.blit(pontuacao, (0, 0))
-#====================================================
+    #====================================================
 
     ADDENEMY = pygame.USEREVENT + 1
     pygame.time.set_timer(ADDENEMY, 1500)
@@ -202,7 +135,7 @@ def game():
     all_sprites = pygame.sprite.Group()
 
     # criando o player
-    nave = Nave(int(settings.janela_x - 450), settings.janela_y - 50, 3)
+    nave = Nave(int(settings.JANELA_X - 450), settings.JANELA_Y - 50, 3)
     nave_group.add(nave)
 
     janela_aberta = True
@@ -230,6 +163,17 @@ def game():
         # updatando a nave
         nave.update()
 
+        # Criar tiro se nave.shoot for True
+        if nave.shoot:
+            bullet = Bullets(nave.rect.centerx, nave.rect.top)
+            bullet_group.add(bullet)
+            nave.shoot = False
+
+        # Desenhando a barra de vida
+        pygame.draw.rect(janela, red, (nave.rect.x, (nave.rect.bottom + 10), 55, 7))
+        if nave.life_remaining > 0:
+            pygame.draw.rect(janela, green, (nave.rect.x, (nave.rect.bottom + 10), int(55 * (nave.life_remaining / nave.life_start)), 7))
+
         # updatando os sprites groups
         bullet_group.update()
         # aliens_group.update()
@@ -237,7 +181,7 @@ def game():
 
         # Verifica inimigos que saíram da tela
         for enemy in enemies:
-            if enemy.rect.top > settings.janela_y:
+            if enemy.rect.top > settings.JANELA_Y:  # Corrigido para JANELA_Y
                 nave.life_remaining -= 1
                 enemy.kill()
                 if nave.life_remaining < 1:
@@ -245,6 +189,19 @@ def game():
                     nave.kill()
                     pygame.mixer.stop()
                     main()
+
+        # Colisão da nave com inimigos
+        if pygame.sprite.spritecollide(nave, enemies, True):
+            nave.life_remaining -= 1
+            if nave.life_remaining < 1:
+                nave.kill()
+                pygame.mixer.stop()
+                main()
+
+        # Colisão das balas com inimigos
+        for bullet in bullet_group:
+            if pygame.sprite.spritecollide(bullet, enemies, True):
+                bullet.kill()
 
         for entity in all_sprites:
             janela.blit(entity.surf, entity.rect)
@@ -265,8 +222,6 @@ def game():
             timer = 0
 
         global mp
-        mp = 0
-
         if tempo_s > mp:
             mp = tempo_s
 
@@ -279,16 +234,27 @@ def game():
 #salve somente quando clicar em 'score' no menu principal após a gameplay
 def update_score():
     con = conectar_bd()
-    global pont
+    global pont, pega_id
+
     if inicializar_pontuacoes_nulas(con):
+
         jogadores = obter_jogadores(con)
-        id = pega_id
+
+        id = menu.pega_id
+
         pontuacao = mp
+
         for i in jogadores:
+            menu.pont = pont  # Atualiza a pontuação exibida com o valor do banco
+
             if i[0] == id:
+
                 pont = int(i[-1])
+
         if pontuacao > pont:
+
             atualizar_pontuacao(con, id, pontuacao)
+
     con.close()
 def score():
     run3 = True
@@ -300,7 +266,7 @@ def score():
 
         draw_texto('Maior Pontuacao', font, (settings.WHITE), janela, 350, 100)
 
-        pontuacao = font.render('Pontos: ' +str(pont), False, 'settings.WHITE')
+        pontuacao = font.render('Pontos: ' + str(menu.pont), False, settings.WHITE)
         janela.blit(pontuacao, (300, 150))
 
         for event in pygame.event.get():
@@ -313,6 +279,8 @@ def score():
 if __name__ == "__main__":
     
     load_dotenv()
-    if menu():
+    if menu.menu():
         main()  # Só chama main() se login for bem-sucedido
+
+
 

@@ -6,7 +6,6 @@ __pycache__
 *.pyc
 
 # Ambientes virtuais
-venv
 venv311/
 
 # Arquivos específicos do sistema operacional

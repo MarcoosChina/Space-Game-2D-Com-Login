@@ -13,7 +13,7 @@ def menu():
         return True
 
     def login():
-        global pega_id
+        global pega_id, login_success
         usuario_log = str(usuario_login.get())
         senha_login = str(senha_log.get())
         validar = False
@@ -25,6 +25,8 @@ def menu():
                     print("sucesso")
                     pega_id = i[0]
                     validar = True
+                    global login_success
+                    login_success = True
                     master.destroy()
                     # Aqui, em vez de chamar main() diretamente, retorne para main.py gerenciar
                     return True
@@ -42,12 +44,14 @@ def menu():
         if senha_info1 == senha_info2 and not (senha_info1 == '' or senha_info2 == '' or usuario_info == ''):
             if inserir_jogador(con, usuario_info, senha_info1):
                 messagebox.showinfo('Cadastro concluído', 'Cadastro concluído com sucesso')
+                print("Cadastro bem-sucedido para:", usuario_info)
                 ent_usuario1.delete(0, END)
                 ent_senha1.delete(0, END)
                 ent_senha2.delete(0, END)
                 master1.destroy()
             else:
                 messagebox.showerror('Erro de Cadastro', 'Erro ao cadastrar jogador')
+                print("Erro no cadastro para:", usuario_info)
         else:
             messagebox.showerror('Erro de Cadastro', 'Verifique os dados informados e tente novamente')
             ent_usuario1.delete(0, END)
@@ -189,7 +193,13 @@ def menu():
 
     tela_principal()
     con.close()
-    return login()  # Retorna se login foi bem-sucedido
+    return login_success  # Retorna se login foi bem-sucedido
+
+login_success = False
+global pega_id
+pega_id = None
+
+pont = 0
 
 if __name__ == "__main__":
     menu()
