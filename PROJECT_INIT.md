@@ -27,7 +27,7 @@ Os TODOs estão numerados para facilitar rastreamento (ex: TODO-B-01 para "Branc
 
 ### Fase 1: Documentação e Estrutura (Prioridade Alta - Base para Portfólio)
 
-- [ ] **TODO-B-01:** Atualizar README.md com seções completas (descrição, instalação, uso, estrutura). Adicionar docstrings em português aos módulos principais (main.py, sprites.py, database.py).
+- [X] **TODO-B-01:** Atualizar README.md com seções completas (descrição, instalação, uso, estrutura). Adicionar docstrings em português aos módulos principais (main.py, sprites.py, database.py).
 - [ ] **TODO-B-02:** Criar CONTRIBUTING.md com guidelines para contribuição (fork, branches, PRs).
 
 ### Fase 2: Qualidade de Código e Segurança (Refatoração)
@@ -46,6 +46,14 @@ Os TODOs estão numerados para facilitar rastreamento (ex: TODO-B-01 para "Branc
 - [ ] **TODO-B-08:** Adicionar níveis de dificuldade (ex: inimigos mais rápidos com o tempo).
 - [ ] **TODO-B-09:** Melhorar UI/UX (ex: menu mais responsivo, efeitos visuais).
 - [ ] **TODO-B-10:** Integrar IA generativa (ex: usar Google Generativa AI para gerar descrições de inimigos ou dicas dinâmicas).
+
+## TODOs de Jogo
+
+- [ ] TODO-GAME-01: Implementar animação de morte dos inimigos
+  - Descrição: Após um inimigo ser atingido por um disparo da nave, exibir uma animação (ex.: explosão ou fade-out) em vez de desaparecer instantaneamente.
+  - Arquivos afetados: `sprites.py` (para gerenciar sprites de animação), `main.py` (lógica de colisão e renderização).
+  - Critérios de aceitação: Animação dura 0.5-1 segundo, usa sprites de `Assets/Imagens/`, não afeta performance, testada com pytest.
+  - Segurança: Nenhuma entrada externa; validação de estados de jogo.
 
 ## Workflow de Desenvolvimento
 
